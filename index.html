@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:,">
 <title>포근섬 마을</title>
 <style>
 /* =========================================================================
@@ -159,9 +160,9 @@ button:focus-visible { outline: 2px solid #ff9a63; outline-offset: 2px; }
 .joy-arrow.left { left: 7px; top: 50%; transform: translateY(-50%); }
 .joy-arrow.right { right: 7px; top: 50%; transform: translateY(-50%); }
 .joy-arrow.on { color: #ff7f52; text-shadow: 0 0 6px rgba(255, 140, 90, .6); }
-.pad-right { display: flex; align-items: center; }
+.pad-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 1 1 auto; min-width: 0; }
 .a-btn {
-  width: 178px; height: 76px; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.05;
+  flex: 1 1 auto; width: auto; min-width: 0; max-width: 178px; height: 76px; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.05;
   background: linear-gradient(180deg, #ffe094 0%, #ffb26c 60%, #ff965e 100%); border: 3px solid #bf6a3a;
   box-shadow: 0 5px 0 #a3542c, inset 0 2px 0 rgba(255, 255, 255, .65); color: #5a2d12; font-family: "Jua", "Pretendard", sans-serif;
 }
@@ -277,6 +278,114 @@ button:focus-visible { outline: 2px solid #ff9a63; outline-offset: 2px; }
 .hud-chip img.hic { width: 21px; height: 21px; object-fit: contain; display: block; pointer-events: none; }
 .hud-btn img.hic { width: 25px; height: 25px; object-fit: contain; display: block; pointer-events: none; }
 .joy-knob img { width: 27px; height: 27px; object-fit: contain; display: block; pointer-events: none; }
+
+/* ---------- 점프 버튼 (둥근 3D 클레이) ---------- */
+.jump-btn {
+  position: relative; flex: none; width: 72px; height: 72px; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1;
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 14.5px; color: #285522;
+  background: radial-gradient(circle at 36% 26%, #f2ffdf 0%, #bfee9f 40%, #7ccf66 100%);
+  border: 3px solid #4a8f3d;
+  box-shadow: 0 5px 0 #3a7630, inset 0 2px 0 rgba(255, 255, 255, .8), inset 0 -4px 0 rgba(40, 90, 30, .16);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .65);
+}
+.jump-btn svg { width: 25px; height: 25px; display: block; pointer-events: none; }
+.jump-btn:active, .jump-btn.pressed { transform: translateY(4px); box-shadow: 0 1px 0 #3a7630, inset 0 2px 0 rgba(255, 255, 255, .55); filter: brightness(.97); }
+@media (max-width: 370px) {
+  .pad-right { gap: 6px; }
+  .jump-btn { width: 64px; height: 64px; font-size: 13px; }
+  .jump-btn svg { width: 21px; height: 21px; }
+  .a-btn span { font-size: 17px; }
+}
+.hud-btn .q-ic { font-family: "Jua", "Pretendard", sans-serif; font-size: 21px; line-height: 1; color: #7a5236; }
+.title-help {
+  min-height: 44px; padding: 0 16px; border-radius: 999px; font-family: "Jua", "Pretendard", sans-serif; font-size: 14px;
+  color: #7a4a2c; background: rgba(255, 250, 238, .92); border: 2px solid #f2d3ae; box-shadow: 0 2px 0 rgba(180, 110, 60, .18);
+}
+.title-help:active { transform: translateY(2px); box-shadow: none; }
+
+/* ---------- 처음 안내 튜토리얼 ---------- */
+#tut { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center;
+  padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+  background: rgba(60, 40, 25, .52); }
+.tut-card { position: relative; width: min(420px, 100%); max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 10px 16px 14px; border-radius: 30px; border: 3px solid #f5cf9a;
+  background: linear-gradient(180deg, #fffaf0 0%, #fff2dc 100%);
+  box-shadow: 0 8px 0 rgba(150, 95, 45, .28), 0 20px 44px rgba(70, 40, 15, .38);
+  animation: tutPop .24s cubic-bezier(.2, 1.15, .35, 1); }
+@keyframes tutPop { from { transform: translateY(16px) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tut-card { animation: none; } }
+.tut-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.tut-count { font-family: "Jua", "Pretendard", sans-serif; font-size: 14px; color: #9a6438; background: #fff0d6; border: 2px solid #f0d0a2; border-radius: 999px; padding: 5px 12px; }
+.tut-x { flex: none; width: 44px; height: 44px; border-radius: 14px; background: #fff0dc; border: 2px solid #ecd0aa; font-size: 17px; color: #7a5236; display: flex; align-items: center; justify-content: center; }
+.tut-x:active { transform: translateY(2px); }
+.tut-art { position: relative; height: 148px; margin-top: 4px; border-radius: 24px; border: 2px solid #f3dbb5; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: radial-gradient(120% 110% at 50% 0%, #d9f1f7 0%, #fdf1da 58%, #ffe0ba 100%); }
+.tut-art.col { flex-direction: column; gap: 6px; }
+.tut-demo-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.tut-art .sky { position: absolute; font-size: 17px; opacity: .9; }
+.tut-art .sky.s1 { left: 12px; top: 10px; }
+.tut-art .sky.s2 { right: 12px; top: 10px; }
+.tut-art .sky.s3 { left: 22px; bottom: 10px; font-size: 14px; opacity: .7; }
+.tut-st { flex: none; width: calc(var(--s, 54) * 1px); height: calc(var(--s, 54) * 1px); border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: radial-gradient(circle at 38% 28%, #ffffff 0%, #fff1d8 60%, #ffe0b8 100%); border: 2.5px solid #f0d4ac;
+  box-shadow: 0 4px 0 rgba(175, 115, 65, .22), inset 0 2px 0 rgba(255, 255, 255, .8); }
+.tut-st img { width: 88%; height: 88%; object-fit: contain; display: block; pointer-events: none; }
+.tut-joydemo { position: relative; width: 90px; height: 90px; margin: 6px; border-radius: 50%; border: 3px solid rgba(255, 150, 100, .75);
+  background: radial-gradient(circle at 50% 42%, rgba(255, 226, 190, .95) 0%, rgba(255, 192, 152, .6) 60%, rgba(185, 130, 95, .3) 100%);
+  box-shadow: inset 0 0 14px rgba(255, 160, 110, .3), 0 4px 0 rgba(160, 110, 70, .25); display: flex; align-items: center; justify-content: center; }
+.tut-joydemo i { width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #fff8e6 0%, #ffd18f 42%, #ff9e6e 100%); border: 2.5px solid #c97a4a; box-shadow: 0 3px 0 #b0683f, inset 0 2px 0 rgba(255, 255, 255, .7); display: block; }
+.tut-joydemo .ja { position: absolute; font-size: 9px; color: #c58052; }
+.tut-joydemo .ja.u { top: 3px; left: 50%; transform: translateX(-50%); }
+.tut-joydemo .ja.d { bottom: 3px; left: 50%; transform: translateX(-50%); }
+.tut-joydemo .ja.l { left: 5px; top: 50%; transform: translateY(-50%); }
+.tut-joydemo .ja.r { right: 5px; top: 50%; transform: translateY(-50%); }
+.tut-plus { font-family: "Jua", "Pretendard", sans-serif; font-size: 22px; color: #c28b5c; }
+.tut-jumpdemo { width: 82px; height: 82px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 15px; color: #285522;
+  background: radial-gradient(circle at 36% 26%, #f2ffdf 0%, #bfee9f 40%, #7ccf66 100%); border: 3px solid #4a8f3d;
+  box-shadow: 0 5px 0 #3a7630, inset 0 2px 0 rgba(255, 255, 255, .8); }
+.tut-jumpdemo svg { width: 28px; height: 28px; display: block; }
+.tut-key { font-family: "Pretendard", sans-serif; font-size: 11.5px; font-weight: 700; color: #8a6a50; background: rgba(255, 250, 240, .92); border: 1.5px solid #ecd2b0; border-radius: 999px; padding: 4px 11px; white-space: nowrap; }
+.tut-tools { display: flex; gap: 4px; }
+.tut-tool { width: 38px; height: 38px; border-radius: 12px; background: #fff8ec; border: 2px solid #e6cdae; box-shadow: 0 2px 0 #e0c7a6; display: flex; align-items: center; justify-content: center; }
+.tut-tool img { width: 24px; height: 24px; object-fit: contain; display: block; }
+.tut-ab { width: 44px; height: 44px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-family: "Jua", "Pretendard", sans-serif; font-size: 20px; color: #5a2d12;
+  background: linear-gradient(180deg, #ffe094 0%, #ffb26c 60%, #ff965e 100%); border: 3px solid #bf6a3a; box-shadow: 0 4px 0 #a3542c, inset 0 2px 0 rgba(255, 255, 255, .65); }
+.tut-duo { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.tut-duo em { font-style: normal; font-family: "Jua", "Pretendard", sans-serif; font-size: 12.5px; color: #6b4630; background: rgba(255, 250, 240, .92); border: 1.5px solid #ecd2b0; border-radius: 999px; padding: 2px 10px; }
+.tut-hudmini { width: 52px; height: 52px; border-radius: 16px; background: #fff3df; border: 2.5px solid #eed3b0; box-shadow: 0 3px 0 #e2c5a0; display: flex; align-items: center; justify-content: center; font-size: 23px; font-family: "Jua", "Pretendard", sans-serif; color: #7a5236; }
+.tut-arrowr { font-size: 18px; color: #c28b5c; font-family: "Jua", "Pretendard", sans-serif; }
+.tut-label { margin-top: 12px; font-family: "Jua", "Pretendard", sans-serif; font-size: 13px; color: #c77c3e; letter-spacing: .5px; }
+.tut-title { margin: 2px 0 0; font-family: "Jua", "Pretendard", sans-serif; font-weight: 400; font-size: 21px; line-height: 1.3; color: #5a3a22; word-break: keep-all; }
+.tut-body { margin: 8px 0 0; font-size: 14.5px; line-height: 1.62; color: #6b4b33; word-break: keep-all; }
+.tut-dots { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+.tut-dot { width: 8px; height: 8px; border-radius: 99px; background: #ecd5b6; transition: width .18s, background .18s; }
+.tut-dot.past { background: #ffc98d; }
+.tut-dot.on { width: 22px; background: linear-gradient(90deg, #ffb26c, #ff8a5c); }
+.tut-btns { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.tut-nav { display: flex; gap: 8px; }
+.tut-btn { min-height: 48px; padding: 0 16px; border-radius: 16px; font-family: "Jua", "Pretendard", sans-serif; font-size: 16px; color: #6b4630;
+  background: #fff0dc; border: 2px solid #e3c6a2; box-shadow: 0 2px 0 #dcc09d; white-space: nowrap; }
+.tut-btn:active { transform: translateY(2px); box-shadow: none; }
+.tut-btn.pri { min-width: 96px; color: #5a2d12; background: linear-gradient(180deg, #ffe094 0%, #ffb26c 60%, #ff965e 100%); border-color: #bf6a3a; box-shadow: 0 3px 0 #a3542c, inset 0 2px 0 rgba(255, 255, 255, .6); }
+.tut-btn.ghost { background: transparent; border-color: transparent; box-shadow: none; color: #8f6f55; padding: 0 8px; font-size: 14.5px; }
+.tut-btn.ghost:active { transform: none; }
+@media (max-width: 350px) {
+  .tut-art { gap: 5px; }
+  .tut-st { width: calc(var(--s, 54) * 0.76px) !important; height: calc(var(--s, 54) * 0.76px) !important; }
+  .tut-demo-row { gap: 5px; }
+  .tut-tools { gap: 3px; }
+  .tut-tool { width: 30px; height: 30px; border-radius: 10px; }
+  .tut-tool img { width: 19px; height: 19px; }
+  .tut-ab { width: 36px; height: 36px; border-radius: 12px; font-size: 17px; }
+  .tut-jumpdemo { width: 72px; height: 72px; font-size: 13px; }
+  .tut-jumpdemo svg { width: 24px; height: 24px; }
+  .tut-joydemo { width: 78px; height: 78px; margin: 3px; }
+  .tut-joydemo i { width: 38px; height: 38px; }
+  .tut-key { font-size: 10.5px; padding: 3px 8px; }
+}
 </style>
 </head>
 <body>
@@ -291,6 +400,7 @@ button:focus-visible { outline: 2px solid #ff9a63; outline-offset: 2px; }
     <button id="btnDeco" class="hud-btn hidden" aria-label="꾸미기" title="꾸미기"><img class="hic" src="ui_sofa.png" alt=""></button>
     <button id="btnBag" class="hud-btn" aria-label="주머니" title="주머니"><img class="hic" src="ui_bag.png" alt=""></button>
     <button id="btnDex" class="hud-btn" aria-label="도감" title="도감"><img class="hic" src="ui_book.png" alt=""></button>
+    <button id="btnHelp" class="hud-btn" aria-label="도움말 · 조작법" title="도움말 · 조작법"><span class="q-ic">?</span></button>
   </header>
 
   <main id="stage">
@@ -311,6 +421,7 @@ button:focus-visible { outline: 2px solid #ff9a63; outline-offset: 2px; }
       <div class="title-foot">
         <button id="btnStart" class="title-start">포근섬으로 출발! 🏝️</button>
         <p class="title-note" id="titleNote">놀이 기록은 자동으로 저장돼요</p>
+        <button id="btnHelpTitle" class="title-help">❓ 도움말 · 조작법</button>
       </div>
     </div>
   </main>
@@ -336,6 +447,7 @@ button:focus-visible { outline: 2px solid #ff9a63; outline-offset: 2px; }
       </div>
     </div>
     <div class="pad-right">
+      <button id="btnJump" class="jump-btn" aria-label="점프"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5" stroke="#2c6a26" stroke-width="4.2" stroke-linecap="round" fill="none"/><path d="M5.6 11.4L12 5l6.4 6.4" stroke="#2c6a26" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M12 18.6V5.8" stroke="#e9ffdb" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M6.4 11.6L12 6" stroke="#e9ffdb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>점프</span></button>
       <button id="btnA" class="a-btn" aria-label="행동"><small>A</small><span id="aLabel">살펴보기</span></button>
     </div>
   </div>
@@ -344,6 +456,27 @@ button:focus-visible { outline: 2px solid #ff9a63; outline-offset: 2px; }
     <div class="modal-card">
       <div class="modal-head"><h2 id="modalTitle"></h2><button id="modalClose" class="x-btn" aria-label="닫기">✕</button></div>
       <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="tut" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+    <div class="tut-card">
+      <div class="tut-top">
+        <span class="tut-count" id="tutCount">1 / 5</span>
+        <button id="tutClose" class="tut-x" aria-label="닫기">✕</button>
+      </div>
+      <div class="tut-art" id="tutArt"></div>
+      <div class="tut-label" id="tutLabel"></div>
+      <h2 class="tut-title" id="tutTitle"></h2>
+      <p class="tut-body" id="tutBody"></p>
+      <div class="tut-dots" id="tutDots"></div>
+      <div class="tut-btns">
+        <button id="tutSkip" class="tut-btn ghost">건너뛰기</button>
+        <div class="tut-nav">
+          <button id="tutPrev" class="tut-btn">이전</button>
+          <button id="tutNext" class="tut-btn pri">다음</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1031,7 +1164,9 @@ var sfx = {
   star: function () { tone(1318, 0.1, 'sine', 0.14); tone(1760, 0.14, 'sine', 0.13, 0.08); tone(2093, 0.2, 'sine', 0.11, 0.16); },
   place: function () { tone(300, 0.07, 'triangle', 0.2, 0, 200); noiseBurst(0.05, 0.12, 0, 800, 400, 1); },
   fail: function () { tone(220, 0.12, 'triangle', 0.14, 0, 180); },
-  bite3: function () { tone(660, 0.08, 'triangle', 0.16); }
+  bite3: function () { tone(660, 0.08, 'triangle', 0.16); },
+  jump: function () { tone(392, 0.12, 'sine', 0.2, 0, 784); tone(523, 0.09, 'triangle', 0.1, 0.035, 1046); },
+  land: function () { noiseBurst(0.06, 0.12, 0, 460, 200, 1.0); tone(150, 0.07, 'sine', 0.13, 0, 96); }
 };
 
 /* ---- BGM: 잔잔한 오르골/마림바 8분음표 루프 ---- */
@@ -1150,7 +1285,7 @@ function joyReset() {
 }
 function onJoyDown(e) {
   if (JOY.pid !== null) return;
-  if (mode !== 'play' || modalKind) return;
+  if (mode !== 'play' || modalKind || tut.open) return;
   e.preventDefault();
   unlockAudio();
   var r = JOY.zone.getBoundingClientRect();
@@ -1906,6 +2041,42 @@ function drawHeldTool(g, x, y, tool, dir) {
   g.drawImage(im, -w / 2, -h / 2, w, h);
   g.restore();
 }
+/* ---- 점프 (z = 바닥에서 뜬 높이 px · 중력 포물선) ---- */
+var JUMP_V_OUT = 342, JUMP_V_IN = 262, JUMP_GRAV = 1320, JUMP_LAND_T = 0.22, JUMP_CAP_IN = 28;
+var JUMP = { z: 0, vz: 0, landT: 0 };
+function resetJump() { JUMP.z = 0; JUMP.vz = 0; JUMP.landT = 0; }
+function jumpPeakNow() { var v = S.inHouse ? JUMP_V_IN : JUMP_V_OUT; return v * v / (2 * JUMP_GRAV); }
+function dustPuff(x, y, n) {
+  for (var i = 0; i < n; i++) {
+    var a = Math.PI + (Math.random() - 0.5) * 2.3, sp = 22 + Math.random() * 46;
+    particles.push({ x: x + (Math.random() - 0.5) * 16, y: y + 1 + (Math.random() - 0.5) * 3, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.55,
+      life: 0, max: 0.30 + Math.random() * 0.22, col: 'rgba(250,236,208,.95)', size: 2.0 + Math.random() * 2.2, type: 'dust', g: 46 });
+  }
+  if (particles.length > 200) particles.splice(0, particles.length - 200);
+}
+function doJump() {
+  if (mode !== 'play' || modalKind || tut.open) return;
+  if (JUMP.z > 0 || JUMP.vz !== 0) return;
+  unlockAudio();
+  JUMP.vz = S.inHouse ? JUMP_V_IN : JUMP_V_OUT;
+  JUMP.z = 0.01; JUMP.landT = 0;
+  sfx.jump();
+  dustPuff(S.inHouse ? S.ix : S.x, (S.inHouse ? S.iy : S.y) + 1, 4);
+  vibe(8);
+}
+function updateJump(dt) {
+  if (JUMP.landT > 0) JUMP.landT = Math.max(0, JUMP.landT - dt);
+  if (JUMP.z <= 0 && JUMP.vz === 0) return;
+  JUMP.vz -= JUMP_GRAV * dt;
+  JUMP.z += JUMP.vz * dt;
+  var cap = S.inHouse ? JUMP_CAP_IN : 96;
+  if (JUMP.z > cap) { JUMP.z = cap; if (JUMP.vz > 0) JUMP.vz = 0; }
+  if (JUMP.z <= 0) {
+    JUMP.z = 0; JUMP.vz = 0; JUMP.landT = JUMP_LAND_T;
+    sfx.land();
+    dustPuff(S.inHouse ? S.ix : S.x, (S.inHouse ? S.iy : S.y) + 1, 7);
+  }
+}
 var playerMoving = false;
 /* 바라보는 방향에 따라 정면·뒷모습·옆모습 스프라이트를 고른다 (좌우는 반전 재사용) */
 function playerFacing() {
@@ -1923,9 +2094,31 @@ function drawPlayer(g, t) {
   var dir = S.faceX < -0.2 ? -1 : 1;
   var bob = playerMoving ? Math.abs(Math.sin(t * 11)) * 2.6 : Math.sin(t * 2.2) * 0.8;
   var step = playerMoving ? Math.sin(t * 11) : 0;
-  groundShadow(g, x, y + 2, 15, 5, 0.26);
-  drawFoot(g, playerSprite(), x, y + 3 - bob, 56, f === 'left', playerMoving ? step * 0.045 : 0);
-  drawHeldTool(g, x + dir * 17, y - 20 - bob, S.tool, dir);
+  var z = JUMP.z;
+  /* 바닥 그림자: 뜬 높이만큼 제자리에서 살짝 작아지고 옅어진다 */
+  var hk = clamp(z / Math.max(1, jumpPeakNow()), 0, 1);
+  groundShadow(g, x, y + 2, 15 - hk * 5, 5 - hk * 1.4, 0.26 - hk * 0.15);
+  /* 공중 스트레치 · 착지 스쿼시 */
+  var sx = 1, sy = 1;
+  if (JUMP.landT > 0) {
+    var q = JUMP.landT / JUMP_LAND_T;
+    sy = 1 - 0.24 * q; sx = 1 + 0.20 * q;
+  } else if (z > 0) {
+    var st = clamp(JUMP.vz / JUMP_V_OUT, -1, 1);
+    sy = 1 + 0.09 * st; sx = 1 - 0.06 * st;
+  }
+  var baseY = y + 3 - bob - z;
+  var im = SPR[playerSprite()];
+  if (im) {
+    var hh = 56, ww = hh * im.width / im.height;
+    g.save();
+    g.translate(x, baseY);
+    if (playerMoving) g.rotate(step * 0.045);
+    g.scale((f === 'left' ? -1 : 1) * sx, sy);
+    g.drawImage(im, -ww / 2, -hh, ww, hh);
+    g.restore();
+  }
+  drawHeldTool(g, x + dir * 17 * sx, baseY - 23, S.tool, dir);
 }
 function drawNameTag(g, x, y, text, fill, stroke, fg) {
   g.save();
@@ -2205,6 +2398,7 @@ function drawParticles(g) {
     g.globalAlpha = Math.max(0, k);
     if (p.type === 'spark') { g.fillStyle = p.col; star5(g, p.x, p.y, p.size * 1.9, p.size * 0.7, p.life * 4); }
     else if (p.type === 'leaf') { el(g, p.x, p.y, p.size * 1.5, p.size * 0.9, p.col); }
+    else if (p.type === 'dust') { g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, p.size * (0.8 + (1 - k) * 0.9), 0, TAU); g.fill(); }
     else { g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, p.size * (0.4 + k * 0.6), 0, TAU); g.fill(); }
   }
   g.globalAlpha = 1;
@@ -2739,14 +2933,14 @@ function enterHouse() {
   S.inHouse = true;
   var D = INTERIORS[S.houseLvl];
   S.ix = D.sx; S.iy = D.sy;
-  FISH.state = 'idle'; placing = null;
+  FISH.state = 'idle'; placing = null; resetJump();
   sfx.door();
   toast('🏡 ' + HOUSE_NAME[S.houseLvl] + '에 들어왔어요');
   updateHUD();
   scheduleSave();
 }
 function exitHouse() {
-  S.inHouse = false; placing = null;
+  S.inHouse = false; placing = null; resetJump();
   S.x = DOOR_WORLD.x; S.y = DOOR_WORLD.y + 2;
   if (!isWalkableWorld(S.x, S.y, 13)) { S.x = DOOR_WORLD.x; S.y = DOOR_WORLD.y + 8; }
   S.faceY = 1; S.faceX = 0;
@@ -2836,7 +3030,7 @@ function computeCtx() {
 
 /* ---- 행동 실행 ---- */
 function doAction() {
-  if (mode !== 'play' || modalKind) return;
+  if (mode !== 'play' || modalKind || tut.open) return;
   if (placing) { toast('👆 방 바닥을 탭해서 가구를 놓아요'); return; }
   if (S.timeIdx === 2 && !S.inHouse && starShot.active) { wishStar(); return; }
   unlockAudio();
@@ -3275,7 +3469,7 @@ function doReset() {
   initSavedCache();
   lastSaved = {};
   pickups = []; particles = []; bugs = []; FISH.state = 'idle'; placing = null; starShot.active = false;
-  owlWakeT = 0;
+  resetJump(); owlWakeT = 0;
   plotGrowAt = [0, 0, 0, 0, 0, 0, 0, 0];
   for (var i = 0; i < treeShake.length; i++) treeShake[i] = 0;
   recomputeDaySpots();
@@ -3287,6 +3481,91 @@ function doReset() {
   saveNow();
   toast('🌿 처음부터 새로 시작해요! 포근섬에 온 걸 환영해요', 'gold');
 }
+
+/* ---- 처음 안내 튜토리얼 (처음 한 번 자동 · ? 도움말 버튼으로 언제든 다시) ---- */
+var TUT_KEY = 'ci_tutorial_done';
+var tut = { open: false, step: 0, fromTitle: false };
+var JUMP_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5" stroke="#2c6a26" stroke-width="4.2" stroke-linecap="round" fill="none"/><path d="M5.6 11.4L12 5l6.4 6.4" stroke="#2c6a26" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M12 18.6V5.8" stroke="#e9ffdb" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M6.4 11.6L12 6" stroke="#e9ffdb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+function tutSticker(src, rot, size) {
+  return '<div class="tut-st" style="--s:' + size + ';transform:rotate(' + rot + 'deg)"><img src="' + src + '" alt=""></div>';
+}
+var TUT_STEPS = [
+  { label: '환영', title: '포근섬 마을에 온 걸 환영해요!',
+    body: '아침·노을·밤이 실제 시간에 맞춰 바뀌는 힐링 섬이에요. 토실이·보리·두부, 상점 사장님 콩굴이, 박물관 관장 달부엉, 그리고 수정이·유성이가 기다리고 있답니다!',
+    art: function () {
+      return '<span class="sky s1">☀️</span><span class="sky s2">🌙</span>' +
+        tutSticker('char_tosil.png', -8, 54) + tutSticker('char_bori.png', 4, 50) +
+        tutSticker(FACE_SRC.char_konggul, -3, 52) + tutSticker('char_dubu.png', 5, 50) +
+        tutSticker(FACE_SRC.char_sujeong, -4, 50);
+    } },
+  { label: '이동 & 점프', title: '걷고, 폴짝! 점프해요', col: true,
+    body: '왼쪽 조이스틱(PC는 방향키·WASD)으로 걸어요. 오른쪽 동그란 점프 버튼을 누르면 통통 뛰어요! (PC는 스페이스바)',
+    art: function () {
+      return '<div class="tut-demo-row"><div class="tut-joydemo"><span class="ja u">▲</span><span class="ja d">▼</span><span class="ja l">◀</span><span class="ja r">▶</span><i></i></div><span class="tut-plus">+</span><div class="tut-jumpdemo">' + JUMP_SVG + '<span>점프</span></div></div><span class="tut-key">PC: 방향키·WASD 걷기 / 스페이스 점프</span>';
+    } },
+  { label: '채집 & 도구', title: '도구를 골라 A 버튼으로 사용해요', col: true,
+    body: '아래 도구 6종(맨손·삽·채집·낚시·물주기·도끼)을 고르고 A 버튼(PC는 E·Enter)을 눌러요. 나무 흔들기, 고기잡기, X자 흙 파기, 밤의 별똥별 소원 빌기까지!',
+    art: function () {
+      var names = ['ui_hand', 'ui_shovel', 'ui_net', 'ui_rod', 'ui_water', 'ui_axe'], s = '';
+      for (var i = 0; i < names.length; i++) s += '<span class="tut-tool"><img src="' + names[i] + '.png" alt=""></span>';
+      return '<div class="tut-demo-row"><div class="tut-tools">' + s + '</div><span class="tut-ab">A</span></div><span class="tut-key">PC: 1~6 도구 고르기 · E/Enter 행동</span>';
+    } },
+  { label: '주민 & 상점', title: '친구들과 상점·박물관에 들러요',
+    body: '콩굴이 상점에서 물건을 사고팔고, 달부엉 박물관에 물고기·곤충·화석을 기증하면 별도장을 받아요. 수정이·유성이에게 말을 걸면 하루 한 번 하트도 쑥쑥!',
+    art: function () {
+      return '<div class="tut-duo">' + tutSticker(FACE_SRC.char_konggul, -3, 62) + '<em>달콤상점</em></div><span class="tut-arrowr">＋</span>' +
+        '<div class="tut-duo">' + tutSticker(FACE_SRC.char_dalbu, 3, 62) + '<em>포근 박물관</em></div><span class="tut-arrowr">＋</span>' +
+        '<div class="tut-duo">' + tutSticker(FACE_SRC.char_sujeong, -3, 62) + '<em>친구들</em></div>';
+    } },
+  { label: '집 꾸미기 & 도움말', title: '집은 내 마음대로, 헷갈리면 ? 도움말',
+    body: '집에 들어가면 오른쪽 위 🛋️ 버튼으로 가구를 놓아요. 언제든 위쪽 ? 버튼을 누르면 이 안내를 다시 볼 수 있어요. 이제 신나게 놀아 볼까요?',
+    art: function () {
+      return '<div class="tut-duo"><div class="tut-st" style="--s:82"><img src="bld_house.png" alt=""></div><em>내 집</em></div><span class="tut-arrowr">→</span>' +
+        '<div class="tut-duo"><div class="tut-hudmini">🛋️</div><em>꾸미기</em></div><span class="tut-arrowr">→</span>' +
+        '<div class="tut-duo"><div class="tut-hudmini">?</div><em>도움말</em></div>';
+    } }
+];
+function tutRender() {
+  var s = TUT_STEPS[tut.step], n = TUT_STEPS.length, i, dots = '';
+  $('tutCount').textContent = (tut.step + 1) + ' / ' + n;
+  $('tutArt').className = 'tut-art' + (s.col ? ' col' : '');
+  $('tutArt').innerHTML = s.art();
+  $('tutLabel').textContent = s.label;
+  $('tutTitle').textContent = s.title;
+  $('tutBody').textContent = s.body;
+  for (i = 0; i < n; i++) dots += '<span class="tut-dot' + (i === tut.step ? ' on' : (i < tut.step ? ' past' : '')) + '"></span>';
+  $('tutDots').innerHTML = dots;
+  $('tutPrev').style.visibility = tut.step === 0 ? 'hidden' : 'visible';
+  $('tutNext').textContent = tut.step === n - 1 ? (tut.fromTitle ? '시작하기' : '확인') : '다음';
+}
+function openTutorial(fromTitle) {
+  if (tut.open) return;
+  tut.open = true; tut.step = 0; tut.fromTitle = !!fromTitle;
+  input.up = input.down = input.left = input.right = false; joyReset();
+  tutRender();
+  $('tut').classList.remove('hidden');
+  sfx.open();
+}
+function finishTutorial() {
+  if (!tut.open) return false;
+  var wasTitle = tut.fromTitle;
+  tut.open = false;
+  $('tut').classList.add('hidden');
+  lsSet(TUT_KEY, '1');
+  sfx.close();
+  return wasTitle;
+}
+function tutNext() {
+  if (!tut.open) return;
+  if (tut.step < TUT_STEPS.length - 1) { tut.step++; tutRender(); sfx.ui(); return; }
+  var wasTitle = finishTutorial();
+  if (wasTitle && mode === 'title') startGame();
+}
+function tutPrev() {
+  if (!tut.open || tut.step <= 0) return;
+  tut.step--; tutRender(); sfx.ui();
+}
+function tutSkip() { finishTutorial(); }
 
 /* ---- 모달 내용 빌더 ---- */
 function matChip(m, need) {
@@ -3623,7 +3902,7 @@ function buildModal() {
     h += '<div class="row-item"><div class="ic">🛠️</div><div class="nm"><b>DIY 레시피 ' + popcount(S.recMask) + ' / ' + RECIPES.length + ' · 제작 ' + S.crafts + '번</b><small>도구 등급: 낚싯대 ' + ['기본', '튼튼', '황금'][S.upg.rod] + ' · 잠자리채 ' + ['기본', '튼튼', '황금'][S.upg.net] + ' · 삽 ' + ['기본', '튼튼', '황금'][S.upg.shovel] + '</small></div></div>';
     h += '<div class="row-item"><div class="ic">🏛️</div><div class="nm"><b>박물관 기증 ' + Math.round(popcount(S.musMask) / 15 * 100) + '%</b><small>' + popcount(S.musMask) + ' / 15점 · 화석 기증 ' + S.fosDonated + '개</small></div></div>';
     h += '<div class="row-item"><div class="ic">' + ['⛺', '🏠', '🏡'][S.houseLvl] + '</div><div class="nm"><b>' + HOUSE_NAME[S.houseLvl] + '</b><small>남은 대출 🌰' + S.loan + ' · 촌장님 게시판에서 상환·증축</small></div></div>';
-    h += '<div class="foot-link" style="margin-top:14px"><div class="muted" style="text-align:center;line-height:1.6">🪧 왼손 조이스틱으로 걷고, 아래 도구 6종(맨손·삽·채집·낚시·물주기·도끼)을 골라 A로 사용해요.<br>X자 흙은 삽으로 파고, 밤의 별똥별은 화면을 톡 누르거나 A로 소원을 빌어요!</div></div>';
+    h += '<div class="foot-link" style="margin-top:14px"><div class="muted" style="text-align:center;line-height:1.6">🪧 왼손 조이스틱으로 걷고, 오른쪽 점프 버튼으로 통통 뛰어요. 도구 6종(맨손·삽·채집·낚시·물주기·도끼)을 골라 A로 사용해요.<br>X자 흙은 삽으로 파고, 밤의 별똥별은 화면을 톡 누르거나 A로 소원을 빌어요!<br>PC: 방향키·WASD 이동 · 스페이스 점프 · E/Enter 행동 · 1~6 도구</div></div>';
     h += '<div class="foot-link"><button class="btn red sm" data-act="resetAsk">🔄 처음부터 다시 시작</button></div>';
     return { title: '도감 📖', body: h };
   }
@@ -3978,7 +4257,7 @@ function render(t) {
    10. 업데이트 루프
    ========================================================================= */
 function setTool(i) {
-  if (mode !== 'play' || modalKind) return;
+  if (mode !== 'play' || modalKind || tut.open) return;
   if (i < 0 || i > 5) return;
   if (S.tool !== i) {
     S.tool = i;
@@ -4020,6 +4299,7 @@ function update(dt, tSec) {
   /* 시간대는 실제 시계를 따라간다(syncClockTime · 1분마다 확인). 예전처럼 플레이한 시간만큼 시간대를 넘기지 않는다 */
   for (i = 0; i < treeShake.length; i++) if (treeShake[i] > 0) treeShake[i] = Math.max(0, treeShake[i] - dt);
   if (swingT > 0) swingT = Math.max(0, swingT - dt);
+  updateJump(dt);
   updateParticles(dt);
   updatePickups(dt);
   for (i = 0; i < PLOT_N; i++) {
@@ -4105,6 +4385,26 @@ function wireUI() {
   $('btnDex').addEventListener('click', function () { if (mode === 'play' && !modalKind) openDex(); });
   $('btnMiles').addEventListener('click', function () { if (mode === 'play' && !modalKind) openMiles('mission'); });
   $('btnStart').addEventListener('click', startGame);
+  $('btnHelp').addEventListener('click', function () { if (mode === 'play' && !modalKind) openTutorial(false); });
+  $('btnHelpTitle').addEventListener('click', function () { if (!tut.open) openTutorial(mode === 'title'); });
+
+  /* 점프 버튼 (터치 · 키보드 접근) */
+  var jb = $('btnJump');
+  jb.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    jb.classList.add('pressed');
+    unlockAudio();
+    if (mode === 'play') doJump();
+  });
+  function jbUp() { jb.classList.remove('pressed'); }
+  jb.addEventListener('pointerup', jbUp); jb.addEventListener('pointercancel', jbUp); jb.addEventListener('pointerleave', jbUp);
+  jb.addEventListener('click', function (e) { if (e.detail === 0) doJump(); });
+
+  /* 튜토리얼 버튼 */
+  $('tutSkip').addEventListener('click', tutSkip);
+  $('tutClose').addEventListener('click', tutSkip);
+  $('tutPrev').addEventListener('click', tutPrev);
+  $('tutNext').addEventListener('click', tutNext);
 
   $('modalClose').addEventListener('click', closeModal);
   $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeModal(); });
@@ -4115,7 +4415,7 @@ function wireUI() {
   });
 
   cvEl.addEventListener('pointerdown', function (e) {
-    if (mode !== 'play' || modalKind) return;
+    if (mode !== 'play' || modalKind || tut.open) return;
     e.preventDefault(); unlockAudio();
     var w = screenToWorld(e.clientX, e.clientY);
     if (placing) { tryPlaceAt(w.x, w.y); return; }
@@ -4133,10 +4433,19 @@ function wireUI() {
   window.addEventListener('keydown', function (e) {
     if (e.repeat) return;
     var k = e.key;
+    /* 튜토리얼이 열려 있으면 ←/→·Enter로 넘기고 Esc로 건너뛰기 */
+    if (tut.open) {
+      if (k === 'Escape') { e.preventDefault(); tutSkip(); }
+      else if (k === 'ArrowRight' || k === 'Enter' || k === ' ') { e.preventDefault(); tutNext(); }
+      else if (k === 'ArrowLeft') { e.preventDefault(); tutPrev(); }
+      return;
+    }
     if (k === 'Escape') { if (modalKind) { closeModal(); e.preventDefault(); } else if (placing) { placing = null; e.preventDefault(); } return; }
     if (modalKind) return;
     if (mode === 'title') { if (k === ' ' || k === 'Enter') { e.preventDefault(); startGame(); } return; }
-    if (k === ' ' || k === 'e' || k === 'E' || k === 'Enter') { e.preventDefault(); unlockAudio(); doAction(); return; }
+    /* 스페이스 = 점프, E / Enter = 행동(상호작용) */
+    if (k === ' ' || k === 'Spacebar') { e.preventDefault(); unlockAudio(); doJump(); return; }
+    if (k === 'e' || k === 'E' || k === 'Enter') { e.preventDefault(); unlockAudio(); doAction(); return; }
     if (k >= '1' && k <= '6') { setTool(parseInt(k, 10) - 1); return; }
     if (k === 'm' || k === 'M') { toggleMute(); return; }
     var dir = KEYMAP[k];
@@ -4173,6 +4482,8 @@ function init() {
   treeShake = [];
   for (var i = 0; i < TREE_DEFS.length + 8; i++) treeShake.push(0);
   wireUI();
+  /* 처음 접속(완료 기록 없음)이면 튜토리얼을 자동으로 보여 준다 */
+  if (lsGet(TUT_KEY, '0') !== '1') openTutorial(mode === 'title');
   window.addEventListener('resize', function () { resizeCanvas(); if (JOY.pid === null) joyPut(0, 0); });
   if (window.ResizeObserver) { try { new ResizeObserver(function () { resizeCanvas(); }).observe($('stage')); } catch (e) { /* 무시 */ } }
   for (i = 0; i < 3; i++) spawnBug();
@@ -4227,6 +4538,12 @@ function init() {
     clockSlot: function () { return clockSlot; }, clockSetSlot: function (v) { clockSlot = v; }, clockDayDate: function () { return clockDayDate; },
     toggleMute: toggleMute,
     start: startGame,
+    jump: doJump,
+    get jumpState() { return JUMP; },
+    get tutOpen() { return tut.open; },
+    get tutStep() { return tut.step; },
+    get tutFromTitle() { return tut.fromTitle; },
+    openTutorial: openTutorial, tutNext: tutNext, tutPrev: tutPrev, tutSkip: tutSkip,
     openDiy: openDiy, openShop: openShop, openMuseum: openMuseum, openMiles: openMiles, openBag: openBag, openDex: openDex, openDeco: openDeco, openBoard: openBoard,
     closeModal: closeModal,
     refreshModal: refreshModal,
