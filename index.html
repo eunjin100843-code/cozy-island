@@ -286,7 +286,7 @@ button:focus-visible { outline: 2px solid #ff9a63; outline-offset: 2px; }
     <div class="hud-chip acorn" aria-label="도토리"><img class="hic" src="ui_acorn.png" alt=""><b id="acornVal">0</b></div>
     <button class="hud-chip miles" id="btnMiles" aria-label="별도장"><img class="hic" src="ui_medal.png" alt=""><b id="milesVal">0</b></button>
     <div class="hud-spacer"></div>
-    <button id="btnTime" class="hud-btn" aria-label="시간대 바꾸기" title="시간대"><img class="hic" src="ui_sun.png" alt=""></button>
+    <button id="btnTime" class="hud-btn" aria-label="시간대 미리 보기" title="시간대 미리 보기 — 새로고침하면 지금 실제 시간대로 돌아가요"><img class="hic" src="ui_sun.png" alt=""></button>
     <button id="btnBgm" class="hud-btn" aria-label="음악 켜기/끄기" title="음악"><img class="hic" src="ui_music.png" alt=""></button>
     <button id="btnDeco" class="hud-btn hidden" aria-label="꾸미기" title="꾸미기"><img class="hic" src="ui_sofa.png" alt=""></button>
     <button id="btnBag" class="hud-btn" aria-label="주머니" title="주머니"><img class="hic" src="ui_bag.png" alt=""></button>
@@ -647,10 +647,46 @@ function freshInv() { return { seed_tulip: 2, seed_sunflower: 1, apple: 1 }; }
 function defaultTrees() { var a = []; for (var i = 0; i < TREE_N; i++) a.push({ readyAt: 0, hits: 0 }); return a; }
 function defaultRocks() { var a = []; for (var i = 0; i < ROCK_N; i++) a.push({ readyAt: 0, hits: 0 }); return a; }
 
+/* =========================================================================
+   실제 시계 시간대 (기기의 로컬 시각 기준 · 자동 전환)
+   06:00~16:59 = 아침·낮(0) / 17:00~19:59 = 노을(1) / 20:00~05:59 = 밤(2)
+   · 페이지를 열면 저장된 ci_time 보다 지금 기기의 시각을 우선해 시간대를 맞춘다
+   · 열려 있는 동안 1분마다 확인하고, 시간대가 바뀌면 자연스럽게 전환한다
+   · HUD 시간 버튼은 잠깐 미리 보기용 — 새로고침하면 다시 지금 실제 시간대로 돌아온다
+   ========================================================================= */
+var clockSlot = -1;      /* 마지막으로 실제 시계에서 확인한 시간대 */
+var clockDayDate = '';   /* 지금 S.day 가 시작된 실제 날짜 키 (예: 2026-12-31) */
+function clockTimeIdx(d) {
+  var h = (d || new Date()).getHours();
+  if (h >= 6 && h < 17) return 0;
+  if (h >= 17 && h < 20) return 1;
+  return 2;
+}
+function clockDateKey(d) {
+  d = d || new Date();
+  return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+}
+function syncClockTime(silent) {
+  var now = new Date();
+  var slot = clockTimeIdx(now), dateK = clockDateKey(now);
+  if (clockSlot < 0) { clockSlot = slot; return false; }
+  if (slot === clockSlot) return false;
+  clockSlot = slot;
+  if (S.timeIdx === slot) return false;
+  var quiet = !!silent || mode !== 'play';
+  S.timeIdx = slot; S.timeAcc = 0;
+  if (slot === 0) { clockDayDate = dateK; newDay(quiet); }
+  else if (slot === 1) { if (!quiet) toast('🌇 노을이 졌어요. 하늘이 주황빛으로 물들었어요!'); }
+  else { if (!quiet) toast('🌙 밤이 찾아왔어요. 반딧불이와 별똥별을 찾아보세요!'); }
+  onPhaseChange();
+  scheduleSave();
+  return true;
+}
+
 var S = null;
 function resetState() {
   S = {
-    day: 1, timeIdx: 0, timeAcc: 0,
+    day: 1, timeIdx: clockTimeIdx(), timeAcc: 0,
     acorn: 20, miles: 0, totalEarned: 0,
     tool: 0, mute: false,
     x: SPAWN.x, y: SPAWN.y, inHouse: false,
@@ -673,6 +709,8 @@ function resetState() {
     crafts: 0, fishTotal: 0, bugTotal: 0, fosDonated: 0,
     inv: freshInv()
   };
+  clockSlot = S.timeIdx;           /* 지금 실제 시계의 시간대 */
+  clockDayDate = clockDateKey();   /* 지금 일차가 시작된 실제 날짜 */
 }
 function bagCap() { return 20 + 6 * S.bagExp; }
 function bagUsed() { var n = 0, k; for (k in S.inv) { if (S.inv[k] > 0) n++; } return n; }
@@ -735,7 +773,7 @@ function loadState() {
   if (fresh) return;
   var i, k;
   S.day = readInt('ci_day', 1, 1, 99999);
-  S.timeIdx = readInt('ci_time', 0, 0, 2);
+  /* 시간대(S.timeIdx)는 저장된 ci_time 을 읽지 않는다 — resetState 에서 지금 기기 시각으로 이미 맞춤 */
   S.acorn = readInt('ci_acorn', 20, 0, 9999999);
   S.miles = readInt('ci_miles', 0, 0, 9999999);
   S.totalEarned = readInt('ci_earned', 0, 0, 999999999);
@@ -816,6 +854,15 @@ function loadState() {
   S.starSpawn = readInt('ci_stars', 0, 0, 3);
   S.starNext = readInt('ci_star_next', 0, 0, 9);
   S.starTotal = readInt('ci_star_total', 0, 0, 999999);
+  /* 실제 날짜(ci_date)가 바뀌어 다시 들어왔으면 새 아침: 일차+1, 어제 빈 소원은 별조각이 되어 해변에 */
+  var savedDayDate = lsGet('ci_date', '');
+  if (savedDayDate && savedDayDate !== clockDayDate) {
+    S.day = Math.min(99999, S.day + 1);
+    if (S.starNext > 0) { S.starSpawn = Math.min(3, S.starNext); S.starNext = 0; } else { S.starSpawn = 0; }
+    clockDayDate = clockDateKey();
+  } else if (savedDayDate) {
+    clockDayDate = savedDayDate;
+  }
   S.crafts = readInt('ci_craft', 0, 0, 999999);
   S.fishTotal = readInt('ci_fishtot', 0, 0, 999999);
   S.bugTotal = readInt('ci_bugtot', 0, 0, 999999);
@@ -838,7 +885,7 @@ function loadState() {
 
 function snap() {
   var o = {}, i;
-  o.ci_day = S.day; o.ci_time = S.timeIdx; o.ci_acorn = S.acorn; o.ci_miles = S.miles; o.ci_earned = S.totalEarned;
+  o.ci_day = S.day; o.ci_time = S.timeIdx; o.ci_date = clockDayDate; o.ci_acorn = S.acorn; o.ci_miles = S.miles; o.ci_earned = S.totalEarned;
   o.ci_tool = S.tool; o.ci_mute = S.mute ? 1 : 0; o.ci_x = Math.round(S.x); o.ci_y = Math.round(S.y); o.ci_in = S.inHouse ? 1 : 0;
   for (i = 0; i < NPCS.length; i++) { if (NPCS[i].role) continue; o['ci_h' + i] = S.hearts[i]; o['ci_talk' + i] = S.lastTalk[i]; o['ci_gift' + i] = S.lastGift[i]; }
   o.ci_dex = S.dexMask; o.ci_mus = S.musMask; o.ci_recipes = S.recMask; o.ci_ach = S.achMask;
@@ -2384,7 +2431,7 @@ function onPhaseChange() {
   starShot.active = false; starShot.next = 8 + Math.random() * 10;
   updateHUD();
 }
-function newDay() {
+function newDay(silent) {
   S.day++;
   S.questDay = S.day; S.questDone = 0;
   S.misDay = S.day; S.mis = [0, 0, 0, 0, 0]; S.misDone = 0;
@@ -2392,7 +2439,7 @@ function newDay() {
   S.digDay = S.day; S.digBits = [0, 0, 0];
   if (S.starNext > 0) { S.starSpawn = Math.min(3, S.starNext); S.starNext = 0; } else { S.starSpawn = 0; }
   recomputeDaySpots();
-  toast('☀️ 새로운 아침이 밝았어요! (' + S.day + '일차) 해변과 발굴 자리가 새로워졌어요', 'gold');
+  if (!silent) toast('☀️ 새로운 아침이 밝았어요! (' + S.day + '일차) 해변과 발굴 자리가 새로워졌어요', 'gold');
 }
 function advancePhase() {
   S.timeAcc = 0;
@@ -2407,6 +2454,7 @@ function cycleTime() {
   if (mode !== 'play' || modalKind) return;
   advancePhase();
   sfx.open();
+  toast('🕰️ 미리 보기 시간대예요 · 새로고침하면 지금 실제 시간대로 돌아가요');
 }
 
 /* ---- 낚시 ---- */
@@ -3969,11 +4017,7 @@ function startGame() {
 
 function update(dt, tSec) {
   var now = nowMs(), i;
-  if (mode === 'play') {
-    S.timeAcc += dt;
-    var dur = [210, 100, 120][S.timeIdx];
-    if (S.timeAcc >= dur) advancePhase();
-  }
+  /* 시간대는 실제 시계를 따라간다(syncClockTime · 1분마다 확인). 예전처럼 플레이한 시간만큼 시간대를 넘기지 않는다 */
   for (i = 0; i < treeShake.length; i++) if (treeShake[i] > 0) treeShake[i] = Math.max(0, treeShake[i] - dt);
   if (swingT > 0) swingT = Math.max(0, swingT - dt);
   updateParticles(dt);
@@ -4144,6 +4188,10 @@ function init() {
   loadSprites(function () { buildGround(); });
   rafId = requestAnimationFrame(frame);
 
+  /* 실제 시계 시간대 자동 확인: 열려 있는 동안 1분마다 + 다른 탭·앱에서 돌아올 때 */
+  setInterval(function () { syncClockTime(false); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) syncClockTime(false); });
+
   window.__cozy = {
     get state() { return S; },
     get ctx() { return curCtx; },
@@ -4175,6 +4223,8 @@ function init() {
     give: grantAcorn,
     giveMiles: grantMiles,
     jumpTime: function (idx) { S.timeIdx = idx; S.timeAcc = 0; onPhaseChange(); updateHUD(); hudCache = ''; },
+    clockIdx: clockTimeIdx, clockDateKey: clockDateKey, clockSync: syncClockTime,
+    clockSlot: function () { return clockSlot; }, clockSetSlot: function (v) { clockSlot = v; }, clockDayDate: function () { return clockDayDate; },
     toggleMute: toggleMute,
     start: startGame,
     openDiy: openDiy, openShop: openShop, openMuseum: openMuseum, openMiles: openMiles, openBag: openBag, openDex: openDex, openDeco: openDeco, openBoard: openBoard,
