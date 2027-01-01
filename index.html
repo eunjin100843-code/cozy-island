@@ -5125,6 +5125,7 @@ $('btT').textContent=BT_T[BT.s];
 $('btX').classList.toggle('hidden',!BT.rep);
 }
 function btStart(rep){
+if(lsGet('ci_v9_basic_done','')!=='1')rep=false;
 if(!rep&&lsGet('ci_v9_basic_done','')==='1'){BT.on=false;$('bt').classList.add('hidden');return;}
 BT.on=true;BT.rep=!!rep;BT.s=rep?0:clamp(readInt('ci_v9_bstep',0,0,3),0,3);BT.d=0;
 btShow();
@@ -5192,7 +5193,9 @@ lsSet('ci_v9_intro_done','1');
 var rep=CUT.rep;CUT.rep=false;
 saveNow();
 BT.repNext=rep;
-if(mode==='title')startGame();else btStart(rep);
+if(mode!=='title'){btStart(rep);return;}
+if(!rep){$('btnStart').textContent='포근섬으로 출발! 🏝️';$('titleNote').textContent='놀이 기록은 자동으로 저장돼요';}
+syncNameUI();
 }
 function cutFrame(ts){
 if(!CUT.on){CUT.raf=0;return;}
