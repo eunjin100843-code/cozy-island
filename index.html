@@ -250,7 +250,10 @@ padding-bottom: env(safe-area-inset-bottom); animation: cardUp .2s ease-out;
 .npc-role { font-family: "Jua", "Pretendard", sans-serif; font-weight: 400; font-size: 19px; color: #5a3a22; line-height: 1.2; }
 .npc-role small { display: block; font-family: "Pretendard", sans-serif; font-weight: 600; font-size: 12px; color: #9a7a5e; margin-top: 2px; }
 .npc-line.woke { border-color: #ffcf6b; background: #fff8e0; }
-.npc-line { padding: 12px 14px; border-radius: 16px; background: #fff; border: 2px solid #f3e3cd; font-size: 14.5px; line-height: 1.55; color: #5a3e2a; }
+.npc-line { position: relative; padding: 12px 14px; border-radius: 16px; background: #fff; border: 2px solid #f3e3cd; font-size: 14.5px; line-height: 1.55; color: #5a3e2a; }
+.vt-mk { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; }
+.vt-mk i { position: absolute; background: #fff; border-radius: 4px; }
+.npc-line.woke .vt-mk i { background: #fff8e0; }
 .quest-box { margin: 8px 0 0; padding: 10px 12px; border-radius: 14px; background: #fff3dd; border: 2px dashed #ecc08a; font-size: 13.5px; }
 .gift-wrap { margin-top: 10px; }
 .gift-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
@@ -1416,7 +1419,7 @@ for (var j = 0; j < del.length; j++) lsDel(del[j]);
 }
 
 var AC = window.AudioContext || window.webkitAudioContext;
-var actx = null, master = null, bgmBus = null;
+var actx = null, master = null, bgmBus = null, ambBus = null;
 function initAudio() {
 if (actx || !AC) return;
 try {
@@ -1427,7 +1430,11 @@ master.connect(actx.destination);
 bgmBus = actx.createGain();
 bgmBus.gain.value = 0.6;
 bgmBus.connect(master);
-} catch (e) { actx = null; master = null; bgmBus = null; }
+ambBus = actx.createGain();
+ambBus.gain.value = 1;
+ambBus.connect(master);
+ambBuild();
+} catch (e) { actx = null; master = null; bgmBus = null; ambBus = null; }
 }
 function unlockAudio() {
 initAudio();
@@ -1473,14 +1480,18 @@ src.start(t0);
 }
 function vibe(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* 무시 */ } }
 
-var lastStepAt = 0;
+var lastStepAt = 0, ACNT = {}, vSeq = 0;
 var sfx = {
 ui: function () { tone(740, 0.07, 'sine', 0.16); },
 open: function () { tone(520, 0.06, 'triangle', 0.15); tone(780, 0.09, 'triangle', 0.13, 0.05); },
 close: function () { tone(600, 0.06, 'triangle', 0.12, 0, 420); },
-step: function () {
+step: function (mat) {
 var t = nowMs(); if (t - lastStepAt < 190) return; lastStepAt = t;
-noiseBurst(0.05, 0.06, 0, 520 + Math.random() * 260, 300, 1.2);
+if (mat === 'sand') { noiseBurst(0.09, 0.08, 0, 2500 + Math.random() * 700, 1400, 0.8); tone(170, 0.03, 'sine', 0.02, 0, 120); }
+else if (mat === 'path') { noiseBurst(0.032, 0.09, 0, 1700 + Math.random() * 300, 900, 2.4); tone(230 + Math.random() * 30, 0.045, 'triangle', 0.07, 0, 150); }
+else if (mat === 'wood') { tone(190 + Math.random() * 30, 0.075, 'triangle', 0.11, 0, 125); noiseBurst(0.04, 0.05, 0, 720, 340, 1.6); }
+else if (mat === 'in') { tone(330 + Math.random() * 40, 0.05, 'sine', 0.055, 0, 240); noiseBurst(0.028, 0.025, 0, 520, 260, 1.2); }
+else { noiseBurst(0.055, 0.055, 0, 480 + Math.random() * 260, 260, 1.1); tone(120, 0.03, 'sine', 0.018); }
 },
 shake: function () { noiseBurst(0.16, 0.16, 0, 900, 1700, 0.9); tone(300, 0.08, 'triangle', 0.08, 0.02); },
 chop: function () { noiseBurst(0.07, 0.24, 0, 1500, 500, 1.4); tone(190, 0.08, 'triangle', 0.22, 0, 110); },
@@ -1509,8 +1520,36 @@ place: function () { tone(300, 0.07, 'triangle', 0.2, 0, 200); noiseBurst(0.05, 
 fail: function () { tone(220, 0.12, 'triangle', 0.14, 0, 180); },
 bite3: function () { tone(660, 0.08, 'triangle', 0.16); },
 jump: function () { tone(392, 0.12, 'sine', 0.2, 0, 784); tone(523, 0.09, 'triangle', 0.1, 0.035, 1046); },
-land: function () { noiseBurst(0.06, 0.12, 0, 460, 200, 1.0); tone(150, 0.07, 'sine', 0.13, 0, 96); }
+land: function () { noiseBurst(0.06, 0.12, 0, 460, 200, 1.0); tone(150, 0.07, 'sine', 0.13, 0, 96); },
+sand: function () { noiseBurst(0.11, 0.14, 0, 1300, 420, 0.7); noiseBurst(0.06, 0.07, 0.07, 900, 500, 0.9); },
+splash: function () { noiseBurst(0.16, 0.15, 0, 1700, 700, 0.9); tone(620, 0.09, 'sine', 0.09, 0.01, 980); tone(880, 0.1, 'sine', 0.07, 0.07, 1320); },
+rare: function (tier) {
+var n = tier >= 4 ? [659, 784, 988, 1319, 1568, 1976] : [659, 784, 988, 1319];
+for (var i = 0; i < n.length; i++) tone(n[i], 0.16, 'sine', 0.13, 0.08 + i * 0.07);
+tone(n[n.length - 1] * 2, 0.3, 'sine', 0.045, 0.08 + n.length * 0.07);
+},
+jingle: function () { for (var i = 0; i < 4; i++) tone(i % 2 ? 1320 : 990, 0.06, 'triangle', 0.085, i * 0.16); },
+pop: function () { tone(360, 0.055, 'sine', 0.16, 0, 880); noiseBurst(0.03, 0.1, 0.02, 2400, 1200, 1.2); },
+fanf: function (tier) {
+var n = tier >= 2 ? [523, 659, 784, 1047, 1319, 1568, 2093] : (tier === 1 ? [587, 740, 880, 1175] : [523, 659, 784]);
+for (var i = 0; i < n.length; i++) tone(n[i], tier >= 2 ? 0.22 : 0.14, tier >= 2 ? 'triangle' : 'sine', 0.14, i * (tier >= 2 ? 0.085 : 0.075));
+if (tier >= 1) tone(n[n.length - 1] * 2, 0.3, 'sine', 0.05, n.length * 0.085);
+},
+nom: function () { noiseBurst(0.045, 0.09, 0, 700, 380, 1.4); noiseBurst(0.045, 0.09, 0.11, 760, 400, 1.4); tone(520, 0.06, 'sine', 0.06, 0.24, 780); tone(660, 0.07, 'sine', 0.06, 0.31, 990); tone(880, 0.11, 'sine', 0.06, 0.38, 1320); },
+boing: function () { tone(300, 0.09, 'sine', 0.16, 0, 660); tone(660, 0.07, 'triangle', 0.085, 0.06, 420); },
+poof: function () { var n = [784, 1047, 1319, 1568]; for (var i = 0; i < n.length; i++) tone(n[i], 0.13, 'triangle', 0.12, i * 0.055); noiseBurst(0.12, 0.075, 0, 2600, 5200, 0.8); },
+stamp: function () { tone(120, 0.14, 'sine', 0.28, 0, 62); noiseBurst(0.05, 0.1, 0, 420, 180, 1.2); tone(1319, 0.1, 'triangle', 0.085, 0.11); tone(1760, 0.16, 'triangle', 0.075, 0.18); },
+pass: function () { var n = [523, 659, 784, 1047, 1319, 1568]; for (var i = 0; i < n.length; i++) tone(n[i], 0.18, 'triangle', 0.14, i * 0.09); }
 };
+(function () { for (var k in sfx) { (function (k, f) { sfx[k] = function () { ACNT[k] = (ACNT[k] || 0) + 1; return f.apply(null, arguments); }; })(k, sfx[k]); } })();
+function stepMat() {
+if (S.inHouse) return 'in';
+var tt = tileAt(S.x, S.y);
+if (tt === 'S') return 'sand';
+if (tt === 'D' || tt === 'B') return 'wood';
+for (var i = 0; i < PATH_PTS.length; i++) { var p = PATH_PTS[i]; if (Math.abs(p.x - S.x) < 24 && Math.abs(p.y - S.y) < 24) return 'path'; }
+return 'grass';
+}
 
 var MELODY = [
 [72, 76, 79, 76, 72, 79, 76, 0],
@@ -1519,6 +1558,20 @@ var MELODY = [
 [67, 71, 74, 71, 67, 74, 71, 0]
 ];
 var CHORDS = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]];
+var MEL_S = [
+[65, 69, 72, 69, 65, 69, 72, 0],
+[67, 70, 74, 70, 67, 70, 74, 0],
+[64, 67, 72, 67, 64, 67, 72, 0],
+[62, 65, 69, 65, 62, 65, 69, 0]
+];
+var CHD_S = [[53, 57, 60], [55, 58, 62], [52, 55, 60], [50, 53, 57]];
+var MEL_N = [
+[76, 0, 72, 0, 69, 0, 72, 0],
+[74, 0, 71, 0, 67, 0, 71, 0],
+[72, 0, 69, 0, 65, 0, 69, 0],
+[74, 0, 69, 0, 66, 0, 62, 0]
+];
+var CHD_N = [[57, 60, 64], [55, 59, 62], [53, 57, 60], [50, 54, 57]];
 var BGM = { timer: null, nextT: 0, step: 0 };
 function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 function musicBox(m, t, vol) {
@@ -1562,9 +1615,55 @@ o.start(t); o.stop(t + 2.2);
 } catch (e) { /* 무시 */ }
 }
 }
+function marimba(m, t, vol) {
+if (!actx) return;
+ACNT.mrm = (ACNT.mrm || 0) + 1;
+try {
+var f = midiHz(m);
+var o = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain(), g2 = actx.createGain();
+o.type = 'sine'; o2.type = 'sine'; o.frequency.setValueAtTime(f, t); o2.frequency.setValueAtTime(f * 4, t);
+g2.gain.value = 0.2;
+g.gain.setValueAtTime(0.0001, t);
+g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+g.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
+o.connect(g); o2.connect(g2); g2.connect(g); g.connect(bgmBus);
+o.start(t); o2.start(t); o.stop(t + 0.66); o2.stop(t + 0.5);
+} catch (e) { /* 무시 */ }
+}
+function nightPad(notes, t) {
+if (!actx) return;
+ACNT.pad = (ACNT.pad || 0) + 1;
+for (var i = 0; i < notes.length; i++) {
+try {
+var o = actx.createOscillator(), g = actx.createGain(), lp = actx.createBiquadFilter();
+o.type = i === 0 ? 'triangle' : 'sine'; o.frequency.setValueAtTime(midiHz(notes[i] - 12), t);
+lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 0.5;
+g.gain.setValueAtTime(0.0001, t);
+g.gain.exponentialRampToValueAtTime(0.04, t + 0.5);
+g.gain.exponentialRampToValueAtTime(0.0001, t + 3.1);
+o.connect(lp); lp.connect(g); g.connect(bgmBus);
+o.start(t); o.stop(t + 3.2);
+} catch (e) { /* 무시 */ }
+}
+}
 function bgmStep(step, t) {
-var bar = Math.floor(step / 8) % 4, s = step % 8;
-var mel = MELODY[bar][s];
+var bar = Math.floor(step / 8) % 4, s = step % 8, ph = S.timeIdx, mel;
+ACNT['bgm' + ph] = (ACNT['bgm' + ph] || 0) + 1;
+if (ph === 1) {
+mel = MEL_S[bar][s];
+if (mel) marimba(mel, t, s === 0 ? 0.12 : 0.085);
+if (s === 0) { chordPad(CHD_S[bar], t); bassNote(CHD_S[bar][0] - 12, t, 0.15); }
+else if (s === 4) bassNote(CHD_S[bar][0] - 12, t, 0.095);
+return;
+}
+if (ph === 2) {
+mel = MEL_N[bar][s];
+if (mel) musicBox(mel, t, s === 0 ? 0.08 : 0.06);
+if (s === 0) { nightPad(CHD_N[bar], t); bassNote(CHD_N[bar][0] - 12, t, 0.11); }
+else if (s === 4) musicBox(CHD_N[bar][2] + 12, t, 0.032);
+return;
+}
+mel = MELODY[bar][s];
 if (mel) musicBox(mel, t, s === 0 ? 0.115 : 0.085);
 if (s === 0 || s === 4) bassNote(CHORDS[bar][0] - 12, t, s === 0 ? 0.22 : 0.15);
 if (s === 0) chordPad(CHORDS[bar], t);
@@ -1577,7 +1676,7 @@ try {
 while (BGM.nextT < actx.currentTime + 0.7) {
 bgmStep(BGM.step, BGM.nextT);
 BGM.step++;
-BGM.nextT += 0.30;
+BGM.nextT += S.timeIdx === 2 ? 0.52 : (S.timeIdx === 1 ? 0.42 : 0.30);
 }
 } catch (e) { /* 무시 */ }
 }
@@ -1587,8 +1686,157 @@ if (BGM.timer) return;
 BGM.nextT = actx.currentTime + 0.2;
 BGM.step = 0;
 BGM.timer = setInterval(bgmTick, 120);
+ambStart();
 }
-function stopBGM() { if (BGM.timer) { clearInterval(BGM.timer); BGM.timer = null; } }
+function stopBGM() { if (BGM.timer) { clearInterval(BGM.timer); BGM.timer = null; } ambStop(); }
+/* ===== v8: 동물의숲풍 캐릭터 목소리 + 타자기 + 환경음 ===== */
+var VOICES = {
+tosil: { lo: 580, hi: 740, ty: 'sine', cut: 0, vol: 0.17 },
+bori: { lo: 400, hi: 505, ty: 'triangle', cut: 1900, vol: 0.16 },
+dubu: { lo: 300, hi: 400, ty: 'sawtooth', cut: 880, vol: 0.11 },
+konggul: { lo: 460, hi: 590, ty: 'triangle', cut: 2400, vol: 0.16 },
+dalbu: { lo: 230, hi: 310, ty: 'sine', cut: 600, vol: 0.22 },
+sujeong: { lo: 520, hi: 680, ty: 'sine', cut: 2800, vol: 0.16 },
+yuseong: { lo: 350, hi: 480, ty: 'triangle', cut: 1500, vol: 0.16 }
+};
+function isTalkChar(ch) { return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '가' && ch <= '힣'); }
+function voiceTalk(who, ch) {
+var v = VOICES[who]; if (!v || !actx || S.mute || !ch) return;
+ACNT.voice = (ACNT.voice || 0) + 1; ACNT['v_' + who] = (ACNT['v_' + who] || 0) + 1;
+var code = ch.charCodeAt(0), f, dur = 0.06, to = 0;
+vSeq++;
+if (ch === '!' || ch === '?') { dur = 0.14; f = v.lo + (v.hi - v.lo) * 0.4; to = v.hi * (ch === '?' ? 1.3 : 1.2); }
+else if (ch === '.' || ch === ',') { dur = 0.12; f = v.lo + (v.hi - v.lo) * 0.55; to = v.lo * 0.8; }
+else if (ch === '~' || ch === '…') { dur = 0.13; f = v.lo + (v.hi - v.lo) * 0.35; to = v.hi * 1.12; }
+else { f = v.lo + (v.hi - v.lo) * (((code * 1973 + (code % 7) * 613 + vSeq * 53) % 997) / 997); }
+try {
+var t0 = actx.currentTime + 0.001;
+var o = actx.createOscillator(), g = actx.createGain();
+o.type = v.ty;
+o.frequency.setValueAtTime(Math.max(30, f), t0);
+if (to) o.frequency.exponentialRampToValueAtTime(Math.max(30, to), t0 + dur);
+g.gain.setValueAtTime(0.0001, t0);
+g.gain.exponentialRampToValueAtTime(v.vol, t0 + 0.009);
+g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+if (v.cut) { var lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = v.cut; lp.connect(g); o.connect(lp); }
+else o.connect(g);
+g.connect(master);
+o.start(t0); o.stop(t0 + dur + 0.03);
+} catch (e) { /* 무시 */ }
+}
+var VT = { timer: 0, el: null, node: null, rng: null, mk: null, text: '', i: 0, who: '', key: '', done: '' };
+function vtStop() { if (VT.timer) { clearTimeout(VT.timer); VT.timer = 0; } vtClear(); VT.el = null; VT.node = null; VT.mk = null; }
+function vtClear() { if (VT.mk) { try { VT.mk.innerHTML = ''; } catch (e) { /* 무시 */ } } }
+function vtSkip() {
+if (!VT.el) return;
+if (VT.timer) { clearTimeout(VT.timer); VT.timer = 0; }
+vtClear(); VT.i = VT.text.length; VT.done = VT.text; VT.el = null; VT.node = null; VT.mk = null;
+}
+function vtMask() {
+if (!VT.el || !VT.node || !VT.mk) return;
+var h = '';
+if (VT.i < VT.text.length) {
+try {
+VT.rng.setStart(VT.node, VT.i); VT.rng.setEnd(VT.node, VT.text.length);
+var base = VT.mk.getBoundingClientRect(), rc = VT.rng.getClientRects(), j, r;
+for (j = 0; j < rc.length; j++) {
+r = rc[j]; if (r.width < 0.5) continue;
+h += '<i style="left:' + (r.left - base.left - 1.5).toFixed(1) + 'px;top:' + (r.top - base.top - 1).toFixed(1) + 'px;width:' + (r.width + 3).toFixed(1) + 'px;height:' + (r.height + 2).toFixed(1) + 'px"></i>';
+}
+} catch (e) { /* 무시 */ }
+}
+VT.mk.innerHTML = h;
+VT.done = VT.text.slice(0, VT.i);
+}
+function vtTick() {
+VT.timer = 0;
+if (!VT.el) return;
+if (VT.i >= VT.text.length) { vtClear(); VT.done = VT.text; VT.el = null; VT.node = null; VT.mk = null; return; }
+var ch = VT.text.charAt(VT.i);
+VT.i++;
+vtMask();
+if (isTalkChar(ch) || ch === '!' || ch === '?' || ch === '.' || ch === '~' || ch === '…') voiceTalk(VT.who, ch);
+if (VT.i < VT.text.length) VT.timer = setTimeout(vtTick, 46 + Math.random() * 18);
+else { vtClear(); VT.done = VT.text; VT.el = null; VT.node = null; VT.mk = null; }
+}
+function vtStart() {
+vtStop();
+if (modalKind !== 'npc') { VT.key = ''; return; }
+var el = document.querySelector('#modalBody .npc-line');
+if (!el || !npcDlg || !npcDlg.line) return;
+var n = npcs[modalArg], key = modalArg + '|' + npcDlg.line;
+if (key === VT.key) return;
+VT.key = key; VT.el = el; VT.text = npcDlg.line; VT.i = 0; VT.who = n ? n.id : ''; VT.done = '';
+if (!el.firstChild || el.firstChild.nodeType !== 3) { VT.el = null; return; }
+VT.node = el.firstChild;
+VT.rng = document.createRange();
+VT.mk = document.createElement('span'); VT.mk.className = 'vt-mk'; el.appendChild(VT.mk);
+vtMask();
+vtTick();
+}
+var AMB = { timer: 0, on: false, seaG: null, seaF: null, birdNext: 0, crkNext: 0, lastSea: 0 };
+function ambBuild() {
+if (AMB.seaG || !actx || !ambBus) return;
+try {
+var sr = actx.sampleRate, len = Math.floor(sr * 2.4), fade = Math.floor(len * 0.2), i, w, last = 0, k2;
+var buf = actx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+for (i = 0; i < len; i++) { w = Math.random() * 2 - 1; last = 0.985 * last + 0.12 * w; d[i] = last * 0.5; }
+for (i = 0; i < fade; i++) { k2 = i / fade; d[i] = d[i] * k2 + d[len - fade + i] * (1 - k2); }
+var src = actx.createBufferSource(); src.buffer = buf; src.loop = true; src.loopEnd = (len - fade) / sr;
+var f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; f.Q.value = 0.5;
+var g = actx.createGain(); g.gain.value = 0.0001;
+src.connect(f); f.connect(g); g.connect(ambBus);
+src.start();
+AMB.seaG = g; AMB.seaF = f;
+} catch (e) { AMB.seaG = null; }
+}
+function ambStart() {
+if (!actx) return;
+ambBuild();
+AMB.on = true;
+if (!AMB.birdNext) AMB.birdNext = nowMs() + 1200 + Math.random() * 4000;
+if (!AMB.crkNext) AMB.crkNext = nowMs() + 1000 + Math.random() * 3000;
+if (!AMB.timer) AMB.timer = setInterval(ambTick, 130);
+}
+function ambStop() { AMB.on = false; }
+function ambTick() {
+if (!actx || !AMB.seaG) return;
+var now = actx.currentTime, t = nowMs();
+if (!AMB.on || S.mute || actx.state !== 'running' || mode !== 'play') { try { AMB.seaG.gain.setTargetAtTime(0.0001, now, 0.25); } catch (e) { /* 무시 */ } AMB.lastSea = 0; return; }
+var indoors = S.inHouse ? 0.2 : (modalKind ? 0.45 : 1);
+var prox = S.inHouse ? 0 : clamp((S.y - 760) / 300, 0, 1);
+var swell = Math.pow(0.5 + 0.5 * Math.sin(now * 0.82 + 0.4), 2.2);
+var seaT = 0.005 + 0.08 * swell * prox * indoors;
+AMB.lastSea = Math.round(seaT * 10000) / 10000;
+try {
+AMB.seaG.gain.setTargetAtTime(seaT, now, 0.25);
+AMB.seaF.frequency.setTargetAtTime(280 + 640 * swell * prox, now, 0.3);
+} catch (e) { /* 무시 */ }
+if (t >= AMB.birdNext) {
+AMB.birdNext = t + 5000 + Math.random() * 6000;
+if (S.timeIdx === 0 && indoors > 0.3) ambBirds();
+}
+if (t >= AMB.crkNext) {
+AMB.crkNext = t + 2800 + Math.random() * 4200;
+if (S.timeIdx === 2 && indoors > 0.3) ambCricket();
+}
+}
+function ambBirds() {
+ACNT.bird = (ACNT.bird || 0) + 1;
+var n = 2 + Math.floor(Math.random() * 3), base = 2300 + Math.random() * 900, i, w, b;
+for (i = 0; i < n; i++) {
+w = i * (0.15 + Math.random() * 0.05); b = base * (0.92 + Math.random() * 0.16);
+tone(b, 0.075, 'sine', 0.03, w, b * 1.3, ambBus);
+tone(b * 1.12, 0.05, 'sine', 0.018, w + 0.08, b * 0.88, ambBus);
+}
+}
+function ambCricket() {
+ACNT.crk = (ACNT.crk || 0) + 1;
+var f = 3600 + Math.random() * 800, i;
+for (i = 0; i < 3; i++) tone(f, 0.032, 'triangle', 0.013, i * 0.058, f * 0.96, ambBus);
+for (i = 0; i < 3; i++) tone(f * 1.12, 0.03, 'triangle', 0.009, 0.42 + i * 0.052, f, ambBus);
+}
+
 
 var input = { up: false, down: false, left: false, right: false };
 var JOY = {
@@ -2966,6 +3214,7 @@ for (var i = 0; i < 3; i++) spawnBug();
 bugSpawnT = 1.5;
 starShot.active = false; starShot.next = 8 + Math.random() * 10;
 recomputeForSpots();
+if (BGM.timer && actx) { BGM.step = 0; BGM.nextT = actx.currentTime + 0.25; }
 updateHUD();
 }
 function newDay(silent) {
@@ -3527,10 +3776,12 @@ if (!r) { closeModal(); return; }
 $('modalTitle').textContent = r.title;
 $('modalBody').innerHTML = r.body;
 if (r.after) r.after();
+vtStart();
 }
 function renderModal() { refreshModal(); }
 function closeModal() {
 if (!modalKind) return;
+vtStop(); VT.key = '';
 modalKind = null; modalArg = null;
 $('modal').classList.add('hidden');
 $('modalBody').innerHTML = '';
@@ -4138,7 +4389,7 @@ if (EXAM.i < 2) { EXAM.i++; EXAM.picked = -1; sfx.ui(); refreshModal(); return; 
 if (EXAM.done) return;
 EXAM.done = true; EXAM.pass = EXAM.correct >= 2;
 if (EXAM.pass) {
-S.lic[EXAM.id] = EXAM.lv; grantAcorn(LIC_REW[EXAM.lv]); sfx.donate(); sfx.catch(); vibe(30);
+S.lic[EXAM.id] = EXAM.lv; grantAcorn(LIC_REW[EXAM.lv]); sfx.stamp(); sfx.pass(); sfx.donate(); vibe(30);
 toast('🏅 ' + LICENSES[EXAM.id].n + ' ' + LV_N[EXAM.lv] + ' 합격! 🌰+' + LIC_REW[EXAM.lv], 'gold');
 scheduleSave();
 } else sfx.miss();
@@ -4966,7 +5217,7 @@ if (interiorWalkable(S.ix, S.iy + dy)) { S.iy += dy; playerMoving = true; }
 if (isWalkableWorld(S.x + dx, S.y, 13)) { S.x += dx; playerMoving = true; }
 if (isWalkableWorld(S.x, S.y + dy, 13)) { S.y += dy; playerMoving = true; }
 }
-if (playerMoving) { walkT += dt; if (walkT > 0.27) { walkT = 0; sfx.step(); } }
+if (playerMoving) { walkT += dt; if (walkT > 0.27) { walkT = 0; sfx.step(stepMat()); } }
 }
 }
 updateFishing(dt);
@@ -5050,6 +5301,7 @@ $('tutNext').addEventListener('click', tutNext);
 $('modalClose').addEventListener('click', closeModal);
 $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeModal(); });
 $('modalBody').addEventListener('click', function (e) {
+if (e.target.closest && e.target.closest('.npc-line')) { vtSkip(); return; }
 var el = e.target.closest ? e.target.closest('[data-act]') : null;
 if (!el || el.disabled) return;
 onModalAct(el.getAttribute('data-act'), el.getAttribute('data-v'), el);
@@ -5194,7 +5446,7 @@ var qi = V7.qk[i]; if (qi === undefined) return;
 var q = QK[qi];
 if ((V7.qr & (1 << i)) || V7.qp[i] < q[3]) { sfx.fail(); return; }
 var rw = v7B(q[4]);
-V7.qr |= (1 << i); grantAcorn(rw); sfx.heart(); vibe(25);
+V7.qr |= (1 << i); grantAcorn(rw); sfx.stamp(); sfx.heart(); vibe(25);
 banner('📋', '심부름 완성! 도장 쾅!', '보상 🌰' + rw + (v7BOn() ? ' (간식 버프 +10%)' : '') + ' · 오늘 ' + ((V7.qr & 1) + ((V7.qr >> 1) & 1) + ((V7.qr >> 2) & 1)) + '/3');
 v7Save(); v7Dock(); refreshModal();
 }
@@ -5211,7 +5463,7 @@ var sn = SNACKS[i]; if (!sn) return;
 if (S.acorn < sn[2]) { sfx.fail(); toast('🌰 도토리가 부족해요'); return; }
 spendAcorn(sn[2]);
 V7.happy = clamp(V7.happy + sn[3], 0, 100); V7.buff = nowMs() + G_DUR;
-sfx.heart(); vibe(20);
+sfx.nom(); sfx.heart(); vibe(20);
 var px = S.inHouse ? S.ix : S.x, py = S.inHouse ? S.iy : S.y;
 fxSay.push({ x: px, y: py - 62, txt: '따뜻하고 맛있어!', t: 0, life: 1.9, col: '#fff6e6' });
 addParticles(px, py - 40, 'rgba(255,255,255,.9)', 6, 'dust', -70);
@@ -5223,7 +5475,7 @@ function gRoll() {
 if (gRollT) return;
 if (S.acorn < G_CAP) { sfx.fail(); toast('🌰 도토리가 ' + G_CAP + '개 필요해요'); return; }
 spendAcorn(G_CAP); gRes = null; gRollT = setTimeout(function () { gRollT = 0; gReveal(); }, 760);
-sfx.open(); refreshModal();
+sfx.open(); sfx.jingle(); refreshModal();
 }
 function gReveal() {
 var tot = 0, i, r, pick = 0;
@@ -5232,8 +5484,8 @@ r = Math.random() * tot;
 for (i = 0; i < GACHA.length; i++) { r -= G_W[i]; if (r <= 0) { pick = i; break; } }
 V7.pulls++;
 var dup = !!(V7.own & (1 << pick));
-if (dup) { var ref = G_REF[GACHA[pick][1]]; grantAcorn(ref); gRes = { i: pick, dup: true, ref: ref }; sfx.coin(); }
-else { V7.own |= (1 << pick); V7.wear = pick; gRes = { i: pick, dup: false }; sfx.catch(); sfx.heart(); vibe(20); }
+if (dup) { var ref = G_REF[GACHA[pick][1]]; grantAcorn(ref); gRes = { i: pick, dup: true, ref: ref }; sfx.pop(); sfx.coin(); }
+else { V7.own |= (1 << pick); V7.wear = pick; gRes = { i: pick, dup: false }; sfx.pop(); sfx.fanf(GACHA[pick][1]); sfx.heart(); vibe(20); }
 v7Save(); refreshModal();
 }
 function gWear(i) {
@@ -5293,7 +5545,7 @@ function hitDust(i) {
 if (S.inHouse) return;
 var d = dusts[i]; if (!d) return;
 unlockAudio();
-d.hp--; d.hitT = 0.25; sfx.bite3(); vibe(15);
+d.hp--; d.hitT = 0.25; sfx.boing(); vibe(15);
 var ax = d.x - S.x, ay = d.y - S.y, ad = Math.sqrt(ax * ax + ay * ay) || 1;
 d.tx = clamp(d.x + ax / ad * 48, 180, 1380); d.ty = clamp(d.y + ay / ad * 48, 170, 990); d.wait = 0.9;
 addParticles(d.x, d.y - 10, '#fff3a0', 6, 'spark', -50);
@@ -5305,7 +5557,7 @@ dusts.splice(i, 1); dustNext.push(nowMs() + 14000 + Math.random() * 14000);
 addParticles(d.x, d.y - 12, '#ffe98a', 16, 'spark', -90);
 addParticles(d.x, d.y - 12, '#ffffff', 8, 'dust', -60);
 fxSay.push({ x: d.x, y: d.y - 42, txt: '뿅!', t: 0, life: 1.1, col: '#fff0c4' });
-sfx.catch(); vibe(25);
+sfx.poof(); sfx.catch(); vibe(25);
 banner('✨', '먼지 요정 톡톡! 뿅!', '🌰 +' + rw + ' · 오늘 ' + V7.dc + '마리 · 통계 ' + V7.dust + '마리');
 v7Q('dust', 1); v7Save(); v7Dock(); refreshModal();
 }
@@ -5340,7 +5592,7 @@ V7.fbits |= (1 << k); V7.ftot++;
 var isNew = !(V7.fdex & (1 << pick));
 V7.fdex |= (1 << pick);
 addItem(id, 1);
-sfx.water(); sfx.pickup(); vibe(15);
+sfx.sand(); sfx.splash(); sfx.pickup(); if (f[6] >= 3) sfx.rare(f[6]); vibe(15);
 addParticles(sp.x, sp.y - 4, 'rgba(190,235,250,.95)', 10, 'dot', -70);
 addParticles(sp.x, sp.y - 6, '#fff6c8', 6, 'spark', -60);
 banner(forageArt(id, 52), (isNew ? '✨ NEW! ' : '') + f[1] + ' 캤어요!', '해루질 도감 ' + popcount(V7.fdex) + '/' + FOR_DEFS.length + ' · 판매 🌰' + f[5] + (S.timeIdx === 2 ? ' · 밤 해루질 보너스!' : ''));
@@ -5475,6 +5727,9 @@ jumpTime: function (idx) { S.timeIdx = idx; S.timeAcc = 0; onPhaseChange(); upda
 clockIdx: clockTimeIdx, clockDateKey: clockDateKey, clockSync: syncClockTime,
 clockSlot: function () { return clockSlot; }, clockSetSlot: function (v) { clockSlot = v; }, clockDayDate: function () { return clockDayDate; },
 toggleMute: toggleMute,
+audio: { get counts() { return ACNT; }, voices: VOICES, voiceTalk: voiceTalk, vtSkip: vtSkip, sfx: sfx, stepMat: stepMat,
+get vt() { return { typing: !!VT.timer, i: VT.i, len: VT.text.length, key: VT.key, who: VT.who, shown: VT.done, masked: VT.mk ? VT.mk.children.length : 0 }; },
+get amb() { return AMB; }, get bgm() { return BGM; } },
 start: startGame,
 jump: doJump,
 get jumpState() { return JUMP; },
